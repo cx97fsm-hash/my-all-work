@@ -1,1 +1,119 @@
+# 🎬 CineMatch — Content-Based Movie Recommendation System
 
+CineMatch recommends movies similar to a movie selected by the user. It uses the TMDB 5000 Movies and Credits datasets, converts movie metadata into text features, and ranks movies using cosine similarity.
+
+## Features
+
+- Content-based recommendations (no user ratings or collaborative filtering required).
+- Uses **genres, keywords, top five cast members, director, and overview**.
+- TF-IDF vectorization with unigrams and bigrams.
+- Cosine similarity to rank the closest movies.
+- Streamlit web interface with movie posters when poster paths are available.
+- Cached model loading for a smoother UI.
+
+## Project structure
+
+```text
+movie-recommendation-system/
+├── app.py
+├── recommender.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+└── data/
+    ├── tmdb_5000_movies.csv       # download separately
+    └── tmdb_5000_credits.csv      # download separately
+```
+
+## 1. Get the dataset
+
+Download the **TMDB 5000 Movie Dataset** from Kaggle:
+
+https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata
+
+Create a folder named `data` in this project and place these two files inside it:
+- `tmdb_5000_movies.csv`
+- `tmdb_5000_credits.csv`
+
+The dataset is not included in this repository because it is a separate, large third-party dataset. Follow the dataset provider's terms.
+
+## 2. Install dependencies
+
+Python 3.9+ is recommended.
+
+```bash
+python -m venv .venv
+```
+
+Activate it:
+
+**Windows**
+```bash
+.venv\Scripts\activate
+```
+
+**macOS / Linux**
+```bash
+source .venv/bin/activate
+```
+
+Install packages:
+
+```bash
+pip install -r requirements.txt
+```
+
+## 3. Run the web app
+
+Run this command from the project directory:
+
+```bash
+streamlit run app.py
+```
+
+Streamlit will print a local URL (usually `http://localhost:8501`). Open it in your browser, select a movie, and click **Find similar movies**.
+
+## How it works
+
+1. Load the movies and credits CSV files and merge them using the movie ID.
+2. Parse JSON-like metadata columns.
+3. Build a metadata “soup” from genres, keywords, cast, director, and overview.
+4. Convert the text into TF-IDF feature vectors.
+5. Calculate cosine similarity between all movie vectors.
+6. Return the highest-scoring movies, excluding the selected movie itself.
+
+### Core formula
+
+For two feature vectors \(A\) and \(B\):
+
+\[
+\operatorname{cosine\ similarity}(A,B)=
+\frac{A\cdot B}{\|A\|\|B\|}
+\]
+
+A higher score means the metadata vectors point in a more similar direction. It is a similarity score, not a probability that the user will like the movie.
+
+## Example
+
+Select a movie such as **The Dark Knight** to see recommendations with overlapping metadata.
+
+## Troubleshooting
+
+- **Dataset missing:** check the exact filenames and ensure both CSVs are inside `data/`.
+- **Module not found:** activate your virtual environment and run `pip install -r requirements.txt`.
+- **Movie not found:** choose a title from the dropdown; duplicate movie titles resolve to the first matching row.
+
+## Tech stack
+
+Python · Pandas · Scikit-learn · Streamlit
+
+## Future improvements
+
+- Add TMDB API search for a larger, live catalogue.
+- Add weighted metadata (for example, more importance to genres and keywords).
+- Add filters by release year, language, and rating.
+- Deploy the app to Streamlit Community Cloud.
+
+## Dataset credit
+
+Movie metadata is from the TMDB 5000 Movie Dataset published on Kaggle. This is an educational project and is not affiliated with TMDB.
